@@ -261,15 +261,19 @@ class AccountTax(models.Model):
 
             if (payment_group.retencion_ganancias != 'nro_regimen'
                     or not regimen):
-                # Sin régimen configurado → no retener
-                amount = 0.0
+                # Sin régimen configurado → no retener.
+                # Por qué: el motor base deja period_withholding_amount =
+                # total_amount para tabla_ganancias y espera que este override
+                # lo reemplace; si no se pisa, propone retener la base entera
+                # (caso Knauf 26/11/2026: $20,5 M sobre un pago de $26 M).
+                vals['period_withholding_amount'] = 0.0
             elif not imp_ganancias_padron:
                 raise UserError(
                     'El partner %s no tiene configurada inscripción en '
                     'impuesto a las ganancias' % commercial_partner.name)
             elif imp_ganancias_padron in ['EX', 'NC']:
-                # Exento o no corresponde → no retener
-                amount = 0.0
+                # Exento o no corresponde → no retener (mismo motivo).
+                vals['period_withholding_amount'] = 0.0
             elif imp_ganancias_padron == 'AC':
                 # Inscripto — cálculo completo
                 vals = self._compute_ganancias_inscripto(
