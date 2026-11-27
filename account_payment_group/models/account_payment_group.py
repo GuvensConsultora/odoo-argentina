@@ -179,6 +179,13 @@ class AccountPaymentGroup(models.Model):
     has_outstanding = fields.Boolean(
         #compute='_compute_has_outstanding',
     )
+    # Yagüven C.G. 2026-11-27: marca que el usuario vació a propósito la
+    # solapa Deudas antes de guardar (pago a cuenta). Sin esta marca, create()
+    # volvía a cargar todas las deudas pendientes y post() las aplicaba.
+    deudas_vaciadas = fields.Boolean(
+        string='Deudas quitadas por el usuario',
+        copy=False,
+    )
     to_pay_move_line_ids = fields.Many2many(
         'account.move.line',
         'account_move_line_payment_group_to_pay_rel',
@@ -279,7 +286,7 @@ class AccountPaymentGroup(models.Model):
     def create(self, vals):
         res = super(AccountPaymentGroup, self).create(vals)
         for rec in res:
-            if not rec.debt_move_line_ids:
+            if not rec.debt_move_line_ids and not rec.deudas_vaciadas:
                 rec.add_all()
         return res
 
@@ -483,6 +490,7 @@ class AccountPaymentGroup(models.Model):
     def _inverse_debt_move_line_ids(self):
         for rec in self:
             rec.to_pay_move_line_ids = rec.debt_move_line_ids
+            rec.deudas_vaciadas = not rec.debt_move_line_ids
 
     def _compute_payment_pop_up(self):
         pop_up = self._context.get('pop_up', False)

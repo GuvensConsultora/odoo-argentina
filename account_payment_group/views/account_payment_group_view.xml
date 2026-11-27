@@ -166,6 +166,7 @@
 				type="action" context="{'internal_type': 'debit_note'}" />
 			<button name="%(action_account_payment_group_invoice_wizard)d" string="+ Credit Note" invisible="state != 'draft'" 
 				context="{'refund': True}" type="action" />
+			<field name="deudas_vaciadas" invisible="1"/>
 			<field name="debt_move_line_ids" 
 				context="{'tree_view_ref': 'account_payment_group.view_move_line_tree'}" 
 				domain="[('move_id.state','=','posted'),('partner_id.commercial_partner_id', '=', commercial_partner_id),('account_id.account_type', '=', account_internal_type),('account_id.reconcile', '=', True),('reconciled', '=', False), ('full_reconcile_id', '=', False)]"/>
